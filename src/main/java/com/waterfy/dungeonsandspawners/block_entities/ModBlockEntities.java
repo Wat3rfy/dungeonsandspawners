@@ -14,10 +14,7 @@ public class ModBlockEntities {
     public void onInitialize(){
     }
 
-    public static <T extends BlockEntity> BlockEntityType<T> registerBlockEntity(String name, FabricBlockEntityTypeBuilder.Factory<? extends T> factory, Block... blocks){
-        var id = DungeonsAndSpawners.getId(name);
-        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, FabricBlockEntityTypeBuilder.<T>create(factory, blocks).build());
-    }
+
 
 
 

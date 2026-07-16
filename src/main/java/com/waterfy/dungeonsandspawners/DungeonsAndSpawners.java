@@ -1,6 +1,7 @@
 package com.waterfy.dungeonsandspawners;
 
 import com.waterfy.dungeonsandspawners.blocks.ModBlocks;
+import com.waterfy.dungeonsandspawners.item.ModItems;
 import net.fabricmc.api.ModInitializer;
 
 import net.minecraft.resources.Identifier;
@@ -22,6 +23,7 @@ public class DungeonsAndSpawners implements ModInitializer {
 	public void onInitialize() {
 		LOGGER.info("Initialising Dungeons And Spawners");
 		ModBlocks.onInitialize();
+		ModItems.onInitialize();
 
 
 	}

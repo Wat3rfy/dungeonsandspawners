@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:creeper_spawn_egg"
+  ],
+  "result": {
+    "components": {
+      "minecraft:block_entity_data": {
+        "MaxNearbyEntities": 6,
+        "MaxSpawnDelay": 800,
+        "MinSpawnDelay": 200,
+        "RequiredPlayerRange": 16,
+        "SpawnCount": 4,
+        "SpawnData": {
+          "entity": {
+            "id": "minecraft:creeper"
+          }
+        },
+        "SpawnRange": 4,
+        "id": "minecraft:mob_spawner"
+      }
+    },
+    "id": "dungeonsandspawners:custom_mod_spawner"
+  }
+}

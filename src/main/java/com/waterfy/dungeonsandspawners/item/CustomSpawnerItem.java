@@ -37,7 +37,7 @@ public class CustomSpawnerItem extends BlockItem {
         if (!level.isClientSide()) {
             level.getBlockEntity(pos, BlockEntityTypes.MOB_SPAWNER).ifPresent(spawner -> {
                 spawner.getSpawner().setEntityId(entityType, level, level.getRandom(), pos);
-                spawner.setChanged(); // Marks the blockEntity for saving
+                spawner.setChanged(); // Marks the blockEntity for saving, the next line updates the clients
                 level.sendBlockUpdated(pos, spawner.getBlockState(), spawner.getBlockState(), Block.UPDATE_ALL);
             });
         }

@@ -1,4 +1,4 @@
-package com.waterfy.dungeonsandspawners.blocks
+package com.waterfy.dungeonsandspawners.blocks;
 
 import net.minecraft.world.level.block.Block;
 

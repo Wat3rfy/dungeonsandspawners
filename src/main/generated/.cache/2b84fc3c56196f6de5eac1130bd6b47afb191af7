@@ -1,7 +1,0 @@
-// 26.2	-999999999-01-01T00:00:00	DungeonsAndSpawners/Custom Mod Spawner Recipes
-bc903068c1fb4c3777d026ba1dff98fce119b7d0 data/dungeonsandspawners/advancement/recipes/misc/creeper_spawner.json
-8f08078121c6054085e18add0bfbd3a37debe2fc data/dungeonsandspawners/advancement/recipes/misc/skeleton_spawner.json
-c500fc74e81ada4424eb4a8789bc6c1405a55aab data/dungeonsandspawners/advancement/recipes/misc/zombie_spawner.json
-fef0b80c35a69dc9011cf555101404c7df364d9c data/dungeonsandspawners/recipe/creeper_spawner.json
-5abc01022ec940706ea1b11c69b14fe40c13be07 data/dungeonsandspawners/recipe/skeleton_spawner.json
-762a3bb9691573fc022ee65a22f434c8b5182747 data/dungeonsandspawners/recipe/zombie_spawner.json

@@ -4,12 +4,17 @@ import com.waterfy.dungeonsandspawners.DungeonsAndSpawners;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.references.BlockItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.SpawnerBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Function;
 
@@ -18,6 +23,13 @@ public class ModBlocks {
     public static void onInitialize(){
     }
 
+    public static final CustomSpawnerBlock CUSTOM_SPAWNER_BLOCK = registerBlock("spawner", CustomSpawnerBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+            .requiresCorrectToolForDrops()
+            .strength(5.0F)
+            .sound(SoundType.SPAWNER)
+            .noOcclusion());
 
 
 

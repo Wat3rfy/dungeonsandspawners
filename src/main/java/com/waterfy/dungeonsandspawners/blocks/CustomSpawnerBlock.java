@@ -1,6 +1,8 @@
 package com.waterfy.dungeonsandspawners.blocks;
 
 import com.mojang.serialization.MapCodec;
+import com.waterfy.dungeonsandspawners.block_entities.CustomSpawnerBlockEntity;
+import com.waterfy.dungeonsandspawners.block_entities.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -31,22 +33,14 @@ public class CustomSpawnerBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        return new SpawnerBlockEntity(worldPosition, blockState);
+        return new CustomSpawnerBlockEntity(worldPosition, blockState);
     }
 
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
-        return createTickerHelper(type, BlockEntityTypes.MOB_SPAWNER, level.isClientSide() ? SpawnerBlockEntity::clientTick : SpawnerBlockEntity::serverTick);
+        return createTickerHelper(type, ModBlockEntities.CUSTOM_MOB_SPAWNER, level.isClientSide() ? CustomSpawnerBlockEntity::clientTick : CustomSpawnerBlockEntity::serverTick);
     }
 
-    @Override
-    protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
-        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
-        if (dropExperience) {
-            RandomSource random = level.getRandom();
-            int magicCount = 15 + random.nextInt(15) + random.nextInt(15);
-            this.popExperience(level, pos, magicCount);
-        }
-    }
+
 
 }

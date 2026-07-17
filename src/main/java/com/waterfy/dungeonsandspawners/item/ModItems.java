@@ -27,6 +27,13 @@ public class ModItems {
         return Registry.register(BuiltInRegistries.ITEM, itemKey, itemFactory.apply(properties.setId(itemKey)));
     }
 
+    public static final Item ZOMBIE_SPAWNER = registerSpawner("zombie_spawner", EntityTypes.ZOMBIE);
 
+    public static CustomSpawnerItem registerSpawner(String name, EntityType entityType){
+
+        Identifier id = DungeonsAndSpawners.getId(name);
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
+        return  Registry.register(BuiltInRegistries.ITEM, id, new CustomSpawnerItem(new Item.Properties().setId(itemKey), entityType));
+    }
 
 }

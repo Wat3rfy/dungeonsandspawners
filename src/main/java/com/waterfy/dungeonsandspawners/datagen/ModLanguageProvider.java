@@ -15,6 +15,6 @@ public class ModLanguageProvider extends FabricLanguageProvider {
 
     @Override
     public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder translationBuilder) {
-        translationBuilder.add(ModItems.ZOMBIE_SPAWNER, "Zombie Spawner");
+        //translationBuilder.add(ModItems.ZOMBIE_SPAWNER, "Zombie Spawner");
     }
 }

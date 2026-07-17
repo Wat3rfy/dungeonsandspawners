@@ -24,7 +24,7 @@ public class CustomSpawnerItem extends BlockItem {
 
     public CustomSpawnerItem(Properties properties, EntityType<?> entityType) {
         this.entityType = entityType;
-        super(Blocks.SPAWNER, properties);
+        super(Blocks.CUSTOM_SPAWNER, properties);
     }
 
 
@@ -35,7 +35,7 @@ public class CustomSpawnerItem extends BlockItem {
 
         // Get blockEntity at position of type SpawnerBlockEntity, we can grab its Spawner object to give it the correct entity
         if (!level.isClientSide()) {
-            level.getBlockEntity(pos, BlockEntityTypes.MOB_SPAWNER).ifPresent(spawner -> {
+            level.getBlockEntity(pos, ModBlockEntities.CUSTOM_MOB_SPAWNER).ifPresent(spawner -> {
                 spawner.getSpawner().setEntityId(entityType, level, level.getRandom(), pos);
                 spawner.setChanged(); // Marks the blockEntity for saving, the next line updates the clients
                 level.sendBlockUpdated(pos, spawner.getBlockState(), spawner.getBlockState(), Block.UPDATE_ALL);

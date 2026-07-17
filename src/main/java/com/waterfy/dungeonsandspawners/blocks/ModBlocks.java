@@ -19,6 +19,8 @@ public class ModBlocks {
     }
 
 
+
+
     public static <T extends Block> T registerBlockWithItem(String name, Function<BlockBehaviour.Properties, T> factory, BlockBehaviour.Properties properties){
 
         Identifier id = DungeonsAndSpawners.getId(name);

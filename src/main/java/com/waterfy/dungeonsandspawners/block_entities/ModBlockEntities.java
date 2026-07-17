@@ -1,6 +1,7 @@
 package com.waterfy.dungeonsandspawners.block_entities;
 
 import com.waterfy.dungeonsandspawners.DungeonsAndSpawners;
+import com.waterfy.dungeonsandspawners.blocks.ModBlocks;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -20,7 +21,10 @@ import static com.waterfy.dungeonsandspawners.DungeonsAndSpawners.LOGGER;
 public class ModBlockEntities {
 
 
-    public static final BlockEntityType<CustomSpawnerBlockEntity> CUSTOM_MOB_SPAWNER = register("custom_mob_spawner", CustomSpawnerBlockEntity::new, Blocks.CUSTOM_SPAWNER);
+    public static void onInitialize(){
+    }
+
+    public static final BlockEntityType<CustomSpawnerBlockEntity> CUSTOM_MOB_SPAWNER = register("custom_mob_spawner", CustomSpawnerBlockEntity::new, ModBlocks.CUSTOM_SPAWNER_BLOCK);
 
     private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType.BlockEntitySupplier<? extends T> factory, Block... validBlocks) {
         Identifier id = DungeonsAndSpawners.getId(name);

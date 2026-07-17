@@ -1,6 +1,7 @@
 package com.waterfy.dungeonsandspawners.item;
 
 import com.waterfy.dungeonsandspawners.block_entities.ModBlockEntities;
+import com.waterfy.dungeonsandspawners.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -24,7 +25,11 @@ public class CustomSpawnerItem extends BlockItem {
 
     public CustomSpawnerItem(Properties properties, EntityType<?> entityType) {
         this.entityType = entityType;
-        super(Blocks.CUSTOM_SPAWNER, properties);
+        super(ModBlocks.CUSTOM_SPAWNER_BLOCK, properties);
+    }
+
+    public EntityType<?> getEntityType() {
+        return this.entityType;
     }
 
 

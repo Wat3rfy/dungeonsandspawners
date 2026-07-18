@@ -1,5 +1,6 @@
 package com.waterfy.dungeonsandspawners.datagen;
 
+import com.waterfy.dungeonsandspawners.blocks.ModBlocks;
 import com.waterfy.dungeonsandspawners.item.ModItems;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
@@ -15,6 +16,6 @@ public class ModLanguageProvider extends FabricLanguageProvider {
 
     @Override
     public void generateTranslations(HolderLookup.Provider registryLookup, TranslationBuilder translationBuilder) {
-        //translationBuilder.add(ModItems.ZOMBIE_SPAWNER, "Zombie Spawner");
+        translationBuilder.add(ModBlocks.CUSTOM_SPAWNER_BLOCK, "Spawner");
     }
 }

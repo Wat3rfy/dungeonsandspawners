@@ -1,66 +1,87 @@
 package com.waterfy.dungeonsandspawners.blocks;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import com.waterfy.dungeonsandspawners.block_entities.CustomSpawnerBlockEntity;
-import com.waterfy.dungeonsandspawners.block_entities.ModBlockEntities;
-import com.waterfy.dungeonsandspawners.item.CustomSpawnerItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SpawnerBlock;
-import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.TagValueOutput;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
+public class CustomSpawnerBlock extends SpawnerBlock {
 
-public class CustomSpawnerBlock extends BaseEntityBlock {
+	@SuppressWarnings("unchecked")
+	private static final MapCodec<SpawnerBlock> CODEC = (MapCodec<SpawnerBlock>) (Object) simpleCodec(CustomSpawnerBlock::new);
 
-    public static final MapCodec<SpawnerBlock> CODEC = simpleCodec(SpawnerBlock::new);
+	@Override
+	public MapCodec<SpawnerBlock> codec() {
+		return CODEC;
+	}
 
-    @Override
-    public MapCodec<SpawnerBlock> codec() {
-        return CODEC;
-    }
+	public CustomSpawnerBlock(final BlockBehaviour.Properties properties) {
+		super(properties);
+	}
 
+	@Override
+	public BlockEntity newBlockEntity(final BlockPos pos, final BlockState state) {
+		return new CustomSpawnerBlockEntity(pos, state);
+	}
 
-    public CustomSpawnerBlock(final BlockBehaviour.Properties properties) {
-        super(properties);
-    }
+	@Override
+	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState state, final BlockEntityType<T> type) {
+		return createTickerHelper(type, BlockEntityTypes.MOB_SPAWNER,
+			level.isClientSide() ? SpawnerBlockEntity::clientTick : SpawnerBlockEntity::serverTick);
+	}
 
-    @Override
-    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        return new CustomSpawnerBlockEntity(worldPosition, blockState);
-    }
+	@Override
+	public void playerDestroy(final Level level, final Player player, final BlockPos pos, final BlockState state,
+	                          final @Nullable BlockEntity blockEntity, final ItemStack tool) {
+		if (level instanceof ServerLevel serverLevel && blockEntity instanceof SpawnerBlockEntity spawnerBE
+				&& hasSilkTouch(level, tool)) {
+			try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(
+					() -> "dungeonsandspawners:custom_spawner", LogUtils.getLogger())) {
+				TagValueOutput output = TagValueOutput.createWithContext(reporter, serverLevel.registryAccess());
+				spawnerBE.saveCustomOnly(output);
+				spawnerBE.removeComponentsFromTag(output);
 
-    @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
-        return createTickerHelper(type, ModBlockEntities.CUSTOM_MOB_SPAWNER, level.isClientSide() ? CustomSpawnerBlockEntity::clientTick : CustomSpawnerBlockEntity::serverTick);
-    }
+				ItemStack drop = new ItemStack(this);
+				BlockItem.setBlockEntityData(drop, spawnerBE.getType(), output);
+				drop.applyComponents(spawnerBE.collectComponents());
 
+				Block.popResource(level, pos, drop);
+			}
+			state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true);
+			player.awardStat(Stats.BLOCK_MINED.get(this));
+			player.causeFoodExhaustion(0.005F);
+			return;
+		}
+		super.playerDestroy(level, player, pos, state, blockEntity, tool);
+	}
 
-    private @Nullable Item getSpawnerItemFor(EntityType<?> entityType) {
-        for (Item item : BuiltInRegistries.ITEM) {
-            if (item instanceof CustomSpawnerItem spawnerItem && spawnerItem.getEntityType() == entityType) {
-                return spawnerItem;
-            }
-        }
-        return null;
-    }
-
-
-
+	private static boolean hasSilkTouch(final Level level, final ItemStack tool) {
+		HolderGetter<Enchantment> getter = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		Holder<Enchantment> silkTouch = getter.getOrThrow(Enchantments.SILK_TOUCH);
+		return EnchantmentHelper.getItemEnchantmentLevel(silkTouch, tool) > 0;
+	}
 }

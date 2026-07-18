@@ -1,32 +1,27 @@
 package com.waterfy.dungeonsandspawners.datagen;
 
-import com.google.gson.JsonObject;
-import com.waterfy.dungeonsandspawners.DungeonsAndSpawners;
-import com.waterfy.dungeonsandspawners.item.ModItems;
+import com.waterfy.dungeonsandspawners.blocks.ModBlocks;
 import net.fabricmc.fabric.api.client.datagen.v1.provider.FabricModelProvider;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
-import net.minecraft.data.PackOutput;
-
-import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 
 public class ModModelProvider extends FabricModelProvider {
 
+	public ModModelProvider(FabricPackOutput output) {
+		super(output);
+	}
 
-    public ModModelProvider(FabricPackOutput output) {
-        super(output);
-    }
+	@Override
+	public void generateBlockStateModels(BlockModelGenerators generators) {
+		generators.createNonTemplateModelBlock(ModBlocks.CUSTOM_SPAWNER_BLOCK, Blocks.SPAWNER);
+		generators.registerSimpleItemModel(ModBlocks.CUSTOM_SPAWNER_BLOCK,
+			Identifier.fromNamespaceAndPath("minecraft", "block/spawner"));
+	}
 
-    @Override
-    public void generateBlockStateModels(BlockModelGenerators blockModelGenerators) {
-    }
-
-    @Override
-    public void generateItemModels(ItemModelGenerators itemModelGenerators) {
-    }
-
+	@Override
+	public void generateItemModels(ItemModelGenerators generators) {
+	}
 }

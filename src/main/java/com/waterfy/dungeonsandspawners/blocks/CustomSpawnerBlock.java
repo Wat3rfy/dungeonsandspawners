@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -77,6 +78,11 @@ public class CustomSpawnerBlock extends SpawnerBlock {
 			return;
 		}
 		super.playerDestroy(level, player, pos, state, blockEntity, tool);
+	}
+
+	@Override
+	protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
+		super.spawnAfterBreak(state, level, pos, tool, dropExperience);
 	}
 
 	private static boolean hasSilkTouch(final Level level, final ItemStack tool) {

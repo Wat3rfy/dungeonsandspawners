@@ -1,17 +1,11 @@
 package com.waterfy.dungeonsandspawners.item;
 
 import com.waterfy.dungeonsandspawners.DungeonsAndSpawners;
-import com.waterfy.dungeonsandspawners.blocks.ModBlocks;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.function.Function;
 
@@ -25,6 +19,4 @@ public class ModItems {
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
 		return Registry.register(BuiltInRegistries.ITEM, itemKey, itemFactory.apply(properties.setId(itemKey)));
 	}
-
-
 }

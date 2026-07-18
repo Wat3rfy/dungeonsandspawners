@@ -1,12 +1,12 @@
 package com.waterfy.dungeonsandspawners.blocks;
 
 import com.waterfy.dungeonsandspawners.DungeonsAndSpawners;
+import com.waterfy.dungeonsandspawners.item.CustomSpawnerItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -38,7 +38,7 @@ public class ModBlocks {
 		T newBlock = Registry.register(BuiltInRegistries.BLOCK, blockKey, factory.apply(properties.setId(blockKey)));
 
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
-		BlockItem blockItem = new BlockItem(newBlock, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix());
+		CustomSpawnerItem blockItem = new CustomSpawnerItem(newBlock, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix());
 		Registry.register(BuiltInRegistries.ITEM, itemKey, blockItem);
 
 		return newBlock;

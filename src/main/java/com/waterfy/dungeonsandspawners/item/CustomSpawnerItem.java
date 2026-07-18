@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,49 +28,47 @@ import java.util.function.Consumer;
 
 public class CustomSpawnerItem extends BlockItem {
 
-	private final EntityType<?> entityType;
-
-	public CustomSpawnerItem(Block block, EntityType<?> entityType, Item.Properties properties) {
-		super(block, properties.component(DataComponents.BLOCK_ENTITY_DATA, createSpawnerData(entityType)));
-		this.entityType = entityType;
-	}
-
-	public EntityType<?> getEntityType() {
-		return this.entityType;
+	public CustomSpawnerItem(Block block, Item.Properties properties) {
+		super(block, properties);
 	}
 
 	@Override
 	protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player,
 	                                             ItemStack itemStack, BlockState placedState) {
-		boolean result = super.updateCustomBlockEntityTag(pos, level, player, itemStack, placedState);
 		if (!level.isClientSide()) {
-			level.getBlockEntity(pos, BlockEntityTypes.MOB_SPAWNER).ifPresent(be -> {
-				if (be instanceof SpawnerBlockEntity spawner) {
-					spawner.getSpawner().setEntityId(entityType, level, level.getRandom(), pos);
-					spawner.setChanged();
-					level.sendBlockUpdated(pos, spawner.getBlockState(), spawner.getBlockState(), Block.UPDATE_ALL);
-				}
-			});
+			TypedEntityData<BlockEntityType<?>> data = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+			if (data != null) {
+				level.getBlockEntity(pos, BlockEntityTypes.MOB_SPAWNER).ifPresent(be -> {
+					if (be instanceof SpawnerBlockEntity spawner) {
+						data.getUnsafe().read("SpawnData", SpawnData.CODEC).ifPresent(sd -> {
+							EntityType<?> type = sd.getEntityToSpawn().read("id", Identifier.CODEC)
+								.flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)
+								.orElse(null);
+							if (type != null) {
+								spawner.getSpawner().setEntityId(type, level, level.getRandom(), pos);
+								spawner.setChanged();
+								level.sendBlockUpdated(pos, spawner.getBlockState(), spawner.getBlockState(), Block.UPDATE_ALL);
+							}
+						});
+					}
+				});
+				return true;
+			}
 		}
-		return result;
+		return false;
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag tooltipFlag) {
 		super.appendHoverText(stack, context, tooltipDisplay, consumer, tooltipFlag);
-		Spawner.appendHoverText(stack.get(DataComponents.BLOCK_ENTITY_DATA), consumer, "SpawnData");
+		TypedEntityData<BlockEntityType<?>> data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+		if (data != null) {
+			Spawner.appendHoverText(data, consumer, "SpawnData");
+		}
 	}
 
-	private static TypedEntityData<BlockEntityType<?>> createSpawnerData(EntityType<?> entityType) {
-		CompoundTag entityTag = new CompoundTag();
-		entityTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entityType).toString());
-
-		CompoundTag spawnDataTag = new CompoundTag();
-		spawnDataTag.put("entity", entityTag);
-
-		CompoundTag tag = new CompoundTag();
-		tag.put("SpawnData", spawnDataTag);
-
-		return TypedEntityData.of(BlockEntityTypes.MOB_SPAWNER, tag);
+	@Override
+	public boolean shouldPrintOpWarning(ItemStack stack, @Nullable Player player) {
+		return false;
 	}
 }

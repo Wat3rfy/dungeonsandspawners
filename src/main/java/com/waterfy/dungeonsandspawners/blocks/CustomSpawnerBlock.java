@@ -1,23 +1,23 @@
 package com.waterfy.dungeonsandspawners.blocks;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import com.waterfy.dungeonsandspawners.block_entities.CustomSpawnerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SpawnerBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,8 +27,9 @@ import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.TagValueOutput;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
 
 public class CustomSpawnerBlock extends SpawnerBlock {
 
@@ -60,29 +61,31 @@ public class CustomSpawnerBlock extends SpawnerBlock {
 	                          final @Nullable BlockEntity blockEntity, final ItemStack tool) {
 		if (level instanceof ServerLevel serverLevel && blockEntity instanceof SpawnerBlockEntity spawnerBE
 				&& hasSilkTouch(level, tool)) {
-			try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(
-					() -> "dungeonsandspawners:custom_spawner", LogUtils.getLogger())) {
-				TagValueOutput output = TagValueOutput.createWithContext(reporter, serverLevel.registryAccess());
-				spawnerBE.saveCustomOnly(output);
-				spawnerBE.removeComponentsFromTag(output);
+			CompoundTag tag = spawnerBE.saveCustomOnly(serverLevel.registryAccess());
+			tag.remove("Delay");
+			tag.remove("MinSpawnDelay");
+			tag.remove("MaxSpawnDelay");
+			tag.remove("SpawnCount");
+			tag.remove("MaxNearbyEntities");
+			tag.remove("RequiredPlayerRange");
+			tag.remove("SpawnRange");
 
-				ItemStack drop = new ItemStack(this);
-				BlockItem.setBlockEntityData(drop, spawnerBE.getType(), output);
-				drop.applyComponents(spawnerBE.collectComponents());
-
-				Block.popResource(level, pos, drop);
+			ItemStack drop = new ItemStack(this);
+			boolean hasEntity = tag.read("SpawnData", SpawnData.CODEC)
+				.map(SpawnData::getEntityToSpawn)
+				.flatMap(e -> e.getString("id"))
+				.isPresent();
+			if (hasEntity) {
+				drop.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(spawnerBE.getType(), tag));
 			}
-			state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true);
+
+			Block.popResource(level, pos, drop);
+			state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, false);
 			player.awardStat(Stats.BLOCK_MINED.get(this));
 			player.causeFoodExhaustion(0.005F);
 			return;
 		}
 		super.playerDestroy(level, player, pos, state, blockEntity, tool);
-	}
-
-	@Override
-	protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
-		super.spawnAfterBreak(state, level, pos, tool, dropExperience);
 	}
 
 	private static boolean hasSilkTouch(final Level level, final ItemStack tool) {
